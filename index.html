@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070a10">
+<meta name="description" content="AETHER AI — Beyond Intelligence. Beyond Limits.">
+<title>AETHER AI | Beyond Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#070a10;--panel:#0d1420;--line:#243247;--muted:#91a0b5;--blue:#a9c9f4;--silver:#dce7f6}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Vazirmatn,system-ui,sans-serif;background:var(--bg);color:#f5f7fb}button,input,textarea{font:inherit}button{cursor:pointer}
+#intro{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 45%,#1b3454 0,#0a1220 35%,#05070c 75%);display:grid;place-items:center;transition:opacity .7s,visibility .7s}
+#intro.hide{opacity:0;visibility:hidden}.intro-core{text-align:center;animation:reveal 1.2s ease both}.intro-mark{font-size:clamp(70px,18vw,130px);line-height:1;color:#d9eaff;text-shadow:0 0 25px #9dc8ff,0 0 90px #3e78bd;animation:float 2s ease-in-out infinite}.intro-name{font-size:clamp(26px,7vw,48px);font-weight:700;letter-spacing:.22em;margin-top:18px}.intro-tag{font-size:10px;letter-spacing:.2em;color:#9eb6d4;margin-top:8px;direction:ltr}
+@keyframes reveal{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}@keyframes float{50%{transform:translateY(-8px)}}
+#site{min-height:100dvh;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% -20%,#172a43 0,transparent 45%),var(--bg)}
+header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,5vw,58px);border-bottom:1px solid #1c293a;background:#090e17e8;position:sticky;top:0;z-index:5;backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:11px}.brand-icon{width:39px;height:39px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#eff6ff,#7799c2 55%,#1c3554);color:#07101b;font-size:23px;font-weight:800;box-shadow:0 0 24px #78a8e533}.brand strong{display:block;letter-spacing:.16em;font-size:15px}.brand small{display:block;color:#8092aa;font-size:9px;letter-spacing:.12em;direction:ltr}
+.header-actions{display:flex;gap:9px;align-items:center}.ghost,.primary{border:1px solid #34465e;background:#111b29;color:#dce9fa;border-radius:12px;padding:9px 14px;font-size:12px}.primary{background:linear-gradient(135deg,#dcecff,#8caed7);color:#091321;border:0;font-weight:700}.ghost:hover{border-color:#9bbce4}
+.hero{width:min(980px,100%);margin:auto;padding:75px 22px 65px;text-align:center}.eyebrow{display:inline-flex;border:1px solid #344a67;border-radius:30px;padding:7px 13px;color:#a9c8ed;font-size:10px;letter-spacing:.08em;direction:ltr}.hero-symbol{font-size:60px;color:#c5dcfa;text-shadow:0 0 35px #6a9bd2;margin:15px 0 0}.hero h1{font-size:clamp(35px,8vw,68px);letter-spacing:.14em;margin:0;direction:ltr;background:linear-gradient(110deg,#fff,#a9c7eb 45%,#6689b5);background-clip:text;color:transparent}.hero h2{font-size:clamp(17px,3vw,23px);font-weight:400;color:#d8e5f6;margin:10px 0}.hero p{max-width:620px;margin:12px auto 25px;color:#96a6bb;font-size:13px;line-height:2}.hero-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.hero-buttons button{padding:12px 20px}
+.features{width:min(960px,100%);margin:0 auto 65px;padding:0 18px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.feature{border:1px solid #1e2c40;background:linear-gradient(145deg,#111b29,#0a101a);border-radius:17px;padding:19px 14px;min-height:125px}.feature .ico{font-size:23px;color:#b5d1f4}.feature b{display:block;font-size:13px;margin:8px 0 4px}.feature span{font-size:10px;color:#8e9eb3;line-height:1.8}.feature.soon{opacity:.7}
+#chatView{display:none;flex:1;min-height:calc(100dvh - 72px);flex-direction:column}.chat-head{padding:17px 20px;text-align:center;border-bottom:1px solid #1c293a}.chat-head b{font-size:14px;letter-spacing:.1em;direction:ltr}.chat-head p{margin:3px 0 0;font-size:10px;color:#8192a9}.chat-scroll{flex:1;overflow:auto;padding:22px 15px 30px}.messages{width:min(760px,100%);margin:auto}.welcome-chat{text-align:center;margin:45px auto 35px}.welcome-chat .spark{font-size:44px;color:#b9d5f7;text-shadow:0 0 25px #628fc8}.welcome-chat h2{font-size:24px;direction:ltr;letter-spacing:.1em;margin:7px}.welcome-chat p{font-size:12px;color:#8f9fb4}.msg{display:flex;gap:10px;margin:15px 0;align-items:flex-start}.msg.user{flex-direction:row-reverse}.avatar{width:34px;height:34px;flex:0 0 34px;border-radius:11px;display:grid;place-items:center;background:#1a2a40;color:#c4ddff;font-weight:700}.user .avatar{background:#263442;color:#fff}.bubble{max-width:min(85%,680px);border:1px solid #26364b;background:#101a28;padding:11px 15px;border-radius:15px;font-size:13px;line-height:2;white-space:pre-wrap;overflow-wrap:anywhere}.user .bubble{background:#18283a;border-color:#344d69}.composer-wrap{padding:12px 16px max(16px,env(safe-area-inset-bottom));border-top:1px solid #1c293a;background:#090e17}.composer{width:min(760px,100%);margin:auto;display:flex;align-items:flex-end;gap:9px;border:1px solid #34465e;background:#101925;border-radius:17px;padding:8px}.composer textarea{flex:1;min-height:43px;max-height:130px;resize:none;border:0;outline:0;background:transparent;color:#fff;padding:10px;font-size:13px}.composer textarea::placeholder{color:#788ba4}.send{width:43px;height:43px;border-radius:12px;background:linear-gradient(140deg,#e1efff,#85a9d3);color:#07111e;font-size:19px;border:0}.send:disabled{opacity:.45}.hint{text-align:center;font-size:9px;color:#66788f;margin-top:8px}.error{color:#ffc1bd}.footer{border-top:1px solid #172335;padding:18px;text-align:center;color:#667991;font-size:10px}
+@media(max-width:650px){.features{grid-template-columns:repeat(2,1fr);gap:9px}.hero{padding-top:55px}.feature{min-height:112px;padding:14px 11px}.brand small{font-size:8px}.header-actions .ghost{display:none}}
+</style>
+</head>
+<body>
+<div id="intro"><div class="intro-core"><div class="intro-mark">✧</div><div class="intro-name">AETHER AI</div><div class="intro-tag">BEYOND INTELLIGENCE. BEYOND LIMITS.</div></div></div>
+<div id="site">
+<header><div class="brand"><div class="brand-icon">A</div><div><strong>AETHER AI</strong><small>BEYOND INTELLIGENCE. BEYOND LIMITS.</small></div></div><div class="header-actions"><button class="ghost" id="homeBtn">صفحه اصلی</button><button class="primary" id="headerStart">شروع گفتگو</button></div></header>
+<section class="hero" id="landing"><span class="eyebrow">A NEW DIMENSION OF INTELLIGENCE</span><div class="hero-symbol">✧</div><h1>AETHER AI</h1><h2>فراتر از هوش، فراتر از محدودیت‌ها</h2><p>یک دستیار هوشمند برای گفتگو، یادگیری، ایده‌پردازی و حل مسئله؛ با تجربه‌ای ساده و متمرکز، در هر زمان همراه شما.</p><div class="hero-buttons"><button class="primary" id="startBtn">شروع گفتگو با AETHER</button><button class="ghost" id="exploreBtn">مشاهده قابلیت‌ها</button></div></section>
+<section class="features" id="features">
+<div class="feature"><div class="ico">✧</div><b>گفتگوی هوشمند</b><span>پاسخ‌گویی چندزبانه با مدل GPT-6.2 Sol</span></div>
+<div class="feature"><div class="ico">⌘</div><b>دستیار برنامه‌نویسی</b><span>کمک در نوشتن، توضیح و بررسی کد</span></div>
+<div class="feature soon"><div class="ico">▧</div><b>ابزار تصویر</b><span>در حال آماده‌سازی اتصال مدل تصویر</span></div>
+<div class="feature soon"><div class="ico">▤</div><b>ابزار PDF و فایل</b><span>در حال آماده‌سازی پردازش فایل‌ها</span></div>
+</section>
+<section id="chatView">
+<div class="chat-head"><b>AETHER AI</b><p>گفتگوی هوشمند · GPT-6.2 Sol</p></div>
+<div class="chat-scroll" id="chatScroll"><div class="messages" id="messages"><div class="welcome-chat" id="chatWelcome"><div class="spark">✧</div><h2>AETHER AI</h2><p>سلام! من AETHER AI هستم. چه کاری برایت انجام بدهم؟</p></div></div></div>
+<div class="composer-wrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="پیامت را برای AETHER بنویس..."></textarea><button class="send" id="send" aria-label="ارسال پیام">➤</button></div><div class="hint">برای ارسال Enter و برای خط جدید Shift + Enter را بزن.</div></div>
+</section>
+<footer class="footer">AETHER AI · Beyond Intelligence. Beyond Limits.</footer>
+</div>
+<script>
+const API="https://aetherai.alisanjooui9.workers.dev/chat";
+const intro=document.getElementById("intro"),landing=document.getElementById("landing"),features=document.getElementById("features"),chatView=document.getElementById("chatView");
+const messagesEl=document.getElementById("messages"),chatScroll=document.getElementById("chatScroll"),input=document.getElementById("prompt"),send=document.getElementById("send");
+let history=[],busy=false;
+setTimeout(()=>intro.classList.add("hide"),3000);
+function openChat(){landing.style.display="none";features.style.display="none";chatView.style.display="flex";document.querySelector(".footer").style.display="none";input.focus()}
+function openHome(){landing.style.display="block";features.style.display="grid";chatView.style.display="none";document.querySelector(".footer").style.display="block"}
+document.getElementById("startBtn").onclick=openChat;document.getElementById("headerStart").onclick=openChat;document.getElementById("homeBtn").onclick=openHome;
+document.getElementById("exploreBtn").onclick=()=>features.scrollIntoView({behavior:"smooth",block:"center"});
+function addMessage(role,text){const row=document.createElement("div");row.className="msg "+(role==="user"?"user":"assistant");const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=role==="user"?"ش":"A";const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;row.append(avatar,bubble);messagesEl.append(row);chatScroll.scrollTop=chatScroll.scrollHeight;return bubble}
+async function chat(){const text=input.value.trim();if(!text||busy)return;document.getElementById("chatWelcome")?.remove();history.push({role:"user",content:text});addMessage("user",text);input.value="";input.style.height="43px";busy=true;send.disabled=true;const loading=addMessage("assistant","در حال دریافت پاسخ...");try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});let data;try{data=await res.json()}catch{throw new Error("پاسخ سرور قابل خواندن نیست")}if(!res.ok||!data.success)throw new Error(data.error||"درخواست ناموفق بود");loading.textContent=data.reply;history.push({role:"assistant",content:data.reply})}catch(err){loading.textContent="خطا در اتصال: "+err.message+"\nلطفاً وضعیت Worker و API را بررسی کن.";loading.classList.add("error");history.pop()}finally{busy=false;send.disabled=false;input.focus();chatScroll.scrollTop=chatScroll.scrollHeight}}
+send.addEventListener("click",chat);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chat()}});input.addEventListener("input",()=>{input.style.height="43px";input.style.height=Math.min(input.scrollHeight,130)+"px"});
+</script>
+</body>
+</html>
