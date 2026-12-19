@@ -62,7 +62,6 @@ async function loadLatestConversation(){if(!currentUser)return;const {data:convs
 async function refreshAuth(){const {data}=await sb.auth.getSession();currentUser=data.session?.user||null;if(currentUser){await syncProfile();await loadLatestConversation()}else{document.getElementById("accountChip").textContent="";document.getElementById("authBtn").textContent="ورود / ثبت‌نام"}}
 
 sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null});
-refreshAuth();
 const API="https://aetherai.alisanjooui9.workers.dev/chat";
 const intro=document.getElementById("intro"),landing=document.getElementById("landing"),features=document.getElementById("features"),chatView=document.getElementById("chatView");
 const messagesEl=document.getElementById("messages"),chatScroll=document.getElementById("chatScroll"),input=document.getElementById("prompt"),send=document.getElementById("send");
@@ -76,7 +75,6 @@ function addMessage(role,text){const row=document.createElement("div");row.class
 async function ensureConversation(firstText){if(currentConversation)return currentConversation;const title=firstText.slice(0,55)||"گفتگوی جدید";const {data,error}=await sb.from("conversations").insert({user_id:currentUser.id,title}).select().single();if(error)throw error;currentConversation=data.id;return currentConversation}
 async function saveMessage(role,content){if(!currentUser)return;const cid=await ensureConversation(content);const {error}=await sb.from("messages").insert({conversation_id:cid,user_id:currentUser.id,role,content});if(error)throw error}
 async function chat(){const text=input.value.trim();if(!text||busy)return;if(!currentUser){showAuth("login");return}document.getElementById("chatWelcome")?.remove();history.push({role:"user",content:text});addMessage("user",text);input.value="";input.style.height="43px";busy=true;send.disabled=true;const loading=addMessage("assistant","در حال دریافت پاسخ...");try{await saveMessage("user",text);const res=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});let data;try{data=await res.json()}catch{throw new Error("پاسخ سرور قابل خواندن نیست")}if(!res.ok||!data.success)throw new Error(data.error||"درخواست ناموفق بود");loading.textContent=data.reply;history.push({role:"assistant",content:data.reply});await saveMessage("assistant",data.reply)}catch(err){loading.textContent="خطا در اتصال: "+err.message+"\nلطفاً وضعیت Worker و API را بررسی کن.";loading.classList.add("error");history.pop()}finally{busy=false;send.disabled=false;input.focus();chatScroll.scrollTop=chatScroll.scrollHeight}}
-sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;});
 refreshAuth();
 send.addEventListener("click",chat);input.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();chat()}});input.addEventListener("input",()=>{input.style.height="43px";input.style.height=Math.min(input.scrollHeight,130)+"px"});
 </script>
