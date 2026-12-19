@@ -86,7 +86,8 @@ async function openAdminPanel(){
 }
 document.getElementById("adminBtn").onclick=openAdminPanel;
 document.getElementById("adminBack").onclick=()=>{document.getElementById("adminPanel").style.display="none";openHome()};
-\nconst API="https://aetherai.alisanjooui9.workers.dev/chat";
+
+const API="https://aetherai.alisanjooui9.workers.dev/chat";
 const intro=document.getElementById("intro"),landing=document.getElementById("landing"),features=document.getElementById("features"),chatView=document.getElementById("chatView");
 const messagesEl=document.getElementById("messages"),chatScroll=document.getElementById("chatScroll"),input=document.getElementById("prompt"),send=document.getElementById("send");
 let history=[],busy=false;
