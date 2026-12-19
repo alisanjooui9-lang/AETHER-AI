@@ -103,15 +103,10 @@ $("loginBtn").onclick=async()=>{
  if(error){$("loginStatus").textContent="ورود ناموفق: "+error.message;btn.disabled=false;return}
  $("password").value="";btn.disabled=false;await checkAdmin();
 };
-$("forgotBtn").onclick=async()=>{
+$("forgotBtn").onclick=()=>{
  const email=norm($("email").value)||ADMIN;
  if(email!==ADMIN){$("loginStatus").textContent="بازیابی فقط برای ایمیل مدیر اصلی فعال است.";return}
- $("email").value=ADMIN;
- $("forgotBtn").disabled=true;
- $("loginStatus").textContent="در حال ارسال لینک بازیابی...";
- const {error}=await sb.auth.resetPasswordForEmail(ADMIN,{redirectTo:location.origin+location.pathname});
- $("forgotBtn").disabled=false;
- $("loginStatus").textContent=error?"ارسال لینک ناموفق بود: "+error.message:"اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی برای مدیر ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.";
+ location.href="./reset.html?email="+encodeURIComponent(ADMIN);
 };
 sb.auth.onAuthStateChange((event,session)=>{
  if(event==="PASSWORD_RECOVERY"){
