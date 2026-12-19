@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پنل مدیریت | AETHER AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080d16;color:#e8f0fc;font-family:Vazirmatn,Tahoma,sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid #223148;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:#0b1421}
+.brand{font-weight:800;letter-spacing:.08em;color:#c5dcfa}.brand span{color:#7ea9df;margin-left:8px}
+main{width:min(1100px,94%);margin:34px auto}.panel{background:linear-gradient(145deg,#142236,#0b111c);border:1px solid #2b3d56;border-radius:20px;padding:22px;box-shadow:0 20px 60px #0005}
+h1{font-size:23px;margin:0 0 7px}p,.muted{color:#9aabc1;font-size:12px;line-height:2}
+input{width:100%;padding:13px;border:1px solid #354a65;border-radius:11px;background:#08111d;color:#fff;font:inherit;direction:ltr;text-align:left;margin:7px 0 14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:10px 15px;background:#c5dcfa;color:#08111d;font-weight:700}
+button:disabled{opacity:.55;cursor:wait}.secondary{background:#1b2b40;color:#dceaff;border:1px solid #344b68}.danger{background:#351719;color:#ffd2d2;border:1px solid #8e4545}
+#login{max-width:430px;margin:9vh auto}#dashboard{display:none}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.stat{background:#101c2b;border:1px solid #283b54;border-radius:13px;padding:16px}.stat b{display:block;color:#a8bdd8;font-size:12px}.stat strong{font-size:27px}
+.table-wrap{overflow:auto;border:1px solid #2a3b52;border-radius:13px}table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}th,td{padding:12px;text-align:right;border-bottom:1px solid #26364b}th{background:#111e2e;color:#bcd0ea}td{color:#d7e3f4}a{color:#a9c9f4}
+#status{min-height:24px;margin-top:12px}.tag{display:inline-block;padding:4px 9px;border-radius:20px;background:#183b32;color:#9be0c1;font-size:11px}
+@media(max-width:600px){main{margin:18px auto}.panel{padding:16px}h1{font-size:19px}.stats{gap:8px}.stat{padding:12px}}
+</style></head>
+<body>
+<header><div class="brand"><span>✧</span>AETHER AI / ADMIN</div><a href="./" style="text-decoration:none;font-size:12px">بازگشت به سایت</a></header>
+<main>
+<section id="login" class="panel">
+<h1>ورود مدیر</h1><p>برای ورود به پنل مدیریت، با حساب مدیر اصلی وارد شوید.</p>
+<label>ایمیل مدیر</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
+<label>رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
+<button id="loginBtn" style="width:100%">ورود به پنل</button><div id="loginStatus" class="muted"></div>
+</section>
+<section id="dashboard">
+<div class="panel">
+<div class="topline"><div><h1>پنل مدیریت AETHER AI</h1><p>مدیریت کاربران و مشاهده آمار حساب‌ها</p><span class="tag">دسترسی مدیر اصلی</span></div><button id="logout" class="secondary">خروج</button></div>
+<div class="stats"><div class="stat"><b>تعداد کاربران</b><strong id="userTotal">—</strong></div><div class="stat"><b>مجموع پیام‌ها</b><strong id="messageTotal">—</strong></div></div>
+<div class="table-wrap"><table><thead><tr><th>نام کاربری</th><th>ایمیل</th><th>شماره تلفن</th><th>تعداد پیام</th><th>تاریخ عضویت</th><th>ارتباط</th><th>مدیریت</th></tr></thead><tbody id="users"></tbody></table></div>
+<div id="status" class="muted"></div>
+</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://cnevwoxrcypmiaxwmlyk.supabase.co";
+const SUPABASE_KEY="sb_publishable_EG2sC_z6z_tcr88qmWSzew_LV21Qdsi";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const ADMIN="alisanjooui9@gmail.com";
+const $=id=>document.getElementById(id);
+const norm=v=>(v||"").trim().toLowerCase();
+function showLogin(message=""){ $("login").style.display="block";$("dashboard").style.display="none";$("loginStatus").textContent=message}
+function showDashboard(){ $("login").style.display="none";$("dashboard").style.display="block"}
+async function checkAdmin(){
+ const {data,error}=await sb.auth.getUser();
+ if(error||!data.user){showLogin();return false}
+ if(norm(data.user.email)!==ADMIN){await sb.auth.signOut();showLogin("این حساب اجازه ورود به پنل مدیریت را ندارد.");return false}
+ showDashboard();await loadUsers();return true;
+}
+async function loadUsers(){
+ $("status").textContent="در حال دریافت اطلاعات...";
+ $("users").replaceChildren();
+ const {data,error}=await sb.rpc("aether_admin_overview");
+ if(error){$("status").textContent="خطا در دریافت اطلاعات: "+error.message;return}
+ const users=data||[];
+ $("userTotal").textContent=users.length.toLocaleString("fa-IR");
+ $("messageTotal").textContent=users.reduce((n,u)=>n+Number(u.message_count||0),0).toLocaleString("fa-IR");
+ for(const u of users){
+  const tr=document.createElement("tr");
+  const vals=[u.username||"کاربر",u.email||"—",u.phone||"ثبت نشده",String(u.message_count||0),u.joined_at?new Date(u.joined_at).toLocaleDateString("fa-IR"):"—"];
+  for(const v of vals){const td=document.createElement("td");td.textContent=v;tr.append(td)}
+  const contact=document.createElement("td");
+  if(u.email){const a=document.createElement("a");a.href="mailto:"+u.email;a.textContent="ارسال ایمیل";contact.append(a)}else contact.textContent="—";
+  tr.append(contact);
+  const action=document.createElement("td");
+  if(u.user_id&&norm(u.email)!==ADMIN){
+   const b=document.createElement("button");b.className="danger";b.textContent="حذف کاربر";
+   b.onclick=async()=>{
+    if(!confirm("حساب "+u.email+" و اطلاعات وابسته برای همیشه حذف می‌شود. ادامه می‌دهی؟"))return;
+    const typed=prompt("برای تأیید، ایمیل کاربر را دقیق وارد کن:\n"+u.email);
+    if(typed===null||norm(typed)!==norm(u.email)){alert("ایمیل مطابقت نداشت؛ حذف لغو شد.");return}
+    b.disabled=true;b.textContent="در حال حذف...";
+    const {error}=await sb.rpc("aether_admin_delete_user",{target_user_id:u.user_id});
+    if(error){alert("حذف انجام نشد: "+error.message);b.disabled=false;b.textContent="حذف کاربر";return}
+    alert("حساب کاربر حذف شد.");await loadUsers();
+   };
+   action.append(b);
+  }else action.textContent="—";
+  tr.append(action);$("users").append(tr);
+ }
+ $("status").textContent="اطلاعات از پایگاه داده دریافت شد. رمز عبور کاربران نمایش داده نمی‌شود.";
+}
+$("loginBtn").onclick=async()=>{
+ const email=norm($("email").value),password=$("password").value,btn=$("loginBtn");
+ if(!email||!password){$("loginStatus").textContent="ایمیل و رمز عبور را وارد کن.";return}
+ btn.disabled=true;$("loginStatus").textContent="در حال ورود...";
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error){$("loginStatus").textContent="ورود ناموفق: "+error.message;btn.disabled=false;return}
+ $("password").value="";btn.disabled=false;await checkAdmin();
+};
+$("logout").onclick=async()=>{await sb.auth.signOut();showLogin("از حساب خارج شدی.")};
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
+checkAdmin();
+</script></body></html>
