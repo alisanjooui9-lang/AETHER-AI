@@ -89,12 +89,10 @@ document.getElementById("authSubmit").onclick=async()=>{
   }
  }catch(e){authNote.textContent=e.message||"خطا در احراز هویت"}finally{btn.disabled=false}
 };
-document.getElementById("forgotPasswordBtn").onclick=async()=>{
+document.getElementById("forgotPasswordBtn").onclick=()=>{
  const email=normalizeEmail(document.getElementById("authPhone").value);authNote.textContent="";
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote.textContent="ابتدا ایمیل حسابت را وارد کن.";return}
- const b=document.getElementById("forgotPasswordBtn");b.disabled=true;
- try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;authNote.textContent="لینک بازیابی به ایمیلت ارسال شد. صندوق ورودی و هرزنامه را بررسی کن."}
- catch(e){authNote.textContent=e.message||"ارسال لینک بازیابی ناموفق بود."}finally{b.disabled=false}
+ location.href="./reset.html?email="+encodeURIComponent(email);
 };
 async function loadConversationList(){if(!currentUser)return;const list=document.getElementById("conversationList");if(!list)return;const {data,error}=await sb.from("conversations").select("id,title").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(50);if(error){list.innerHTML='<div class="sidebar-empty">بارگذاری گفتگوها ناموفق بود</div>';return}list.replaceChildren();if(!data?.length){const empty=document.createElement("div");empty.className="sidebar-empty";empty.textContent="هنوز گفتگویی نداری";list.append(empty);return}(data||[]).forEach(item=>{const button=document.createElement("button");button.className="conversation-item"+(item.id===currentConversation?" active":"");button.textContent=item.title||"گفتگوی جدید";button.title=button.textContent;button.onclick=()=>openConversation(item.id);list.append(button)})}
 async function openConversation(id){if(!currentUser||!id)return;const {data:rows,error}=await sb.from("messages").select("role,content").eq("conversation_id",id).order("created_at",{ascending:true});if(error)throw error;currentConversation=id;history=(rows||[]).map(x=>({role:x.role,content:x.content}));messagesEl.replaceChildren();if(history.length){history.forEach(x=>addMessage(x.role,x.content))}else{showWelcome()}await loadConversationList()}
