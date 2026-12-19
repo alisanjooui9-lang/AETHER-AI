@@ -58,21 +58,51 @@ const SUPABASE_KEY="sb_publishable_EG2sC_z6z_tcr88qmWSzew_LV21Qdsi";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentUser=null,currentConversation=null,authMode="login";
 const authPanel=document.getElementById("authPanel"),authNote=document.getElementById("authNote");
-function showAuth(mode="login"){authMode=mode;authPanel.style.display="grid";document.getElementById("authTitle").textContent=mode==="signup"?"ساخت حساب AETHER":"ورود به AETHER";document.getElementById("signupFields").style.display=mode==="signup"?"block":"none";document.getElementById("repeatField").style.display=mode==="signup"?"block":"none";document.getElementById("otpField").style.display="none";document.getElementById("authSubmit").textContent=mode==="signup"?"ایجاد حساب":"ورود";document.getElementById("authSwitchText").textContent=mode==="signup"?"قبلاً حساب ساخته‌ای؟":"حساب نداری؟";document.getElementById("authSwitch").textContent=mode==="signup"?"ورود":"ثبت‌نام";document.getElementById("authSwitch").style.display="inline";authNote.textContent=""}
+function showAuth(mode="login"){authMode=mode;authPanel.style.display="grid";const reset=mode==="reset";document.getElementById("authTitle").textContent=mode==="signup"?"ساخت حساب AETHER":reset?"تعیین رمز عبور جدید":"ورود به AETHER";document.getElementById("signupFields").style.display=mode==="signup"?"block":"none";document.getElementById("repeatField").style.display=(mode==="signup"||reset)?"block":"none";document.getElementById("otpField").style.display="none";document.getElementById("authSubmit").textContent=mode==="signup"?"ایجاد حساب":reset?"ذخیره رمز جدید":"ورود";document.getElementById("authSwitchText").textContent=mode==="signup"?"قبلاً حساب ساخته‌ای؟":"حساب نداری؟";document.getElementById("authSwitch").textContent=mode==="signup"?"ورود":"ثبت‌نام";document.getElementById("authSwitch").style.display=reset?"none":"inline";document.getElementById("forgotPasswordBtn").style.display=mode==="login"?"block":"none";document.getElementById("authEmailLabel").style.display=reset?"none":"block";document.getElementById("authPhone").style.display=reset?"none":"block";document.getElementById("authPasswordLabel").textContent=reset?"رمز عبور جدید":"رمز عبور";document.getElementById("authPassword").value="";document.getElementById("authRepeat").value="";document.getElementById("authPassword").placeholder=reset?"رمز جدید، حداقل ۸ کاراکتر":"حداقل ۸ کاراکتر";authNote.textContent=""}
 function hideAuth(){authPanel.style.display="none"}
 function normalizeEmail(v){return v.trim().toLowerCase()}
 document.getElementById("authBtn").onclick=async()=>{if(currentUser){await sb.auth.signOut();currentUser=null;currentConversation=null;history=[];messagesEl.innerHTML="";openHome();await refreshAuth()}else showAuth("login")};
 document.getElementById("authClose").onclick=hideAuth;
 document.getElementById("authSwitch").onclick=()=>showAuth(authMode==="signup"?"login":"signup");
 async function syncProfile(){if(!currentUser)return;const username=currentUser.user_metadata?.username||"کاربر";const {error}=await sb.from("profiles").upsert({id:currentUser.id,username},{onConflict:"id"});if(error)console.warn("profile sync",error.message);document.getElementById("accountChip").textContent=username;document.getElementById("authBtn").textContent="خروج";const isAdmin=normalizeEmail(currentUser.email||"")==="alisanjooui9@gmail.com";document.getElementById("adminBtn").style.display=isAdmin?"inline-block":"none";document.getElementById("sideAdmin").style.display=isAdmin?"flex":"none"}
-document.getElementById("authSubmit").onclick=async()=>{const email=normalizeEmail(document.getElementById("authPhone").value),password=document.getElementById("authPassword").value;authNote.textContent="";if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote.textContent="یک آدرس ایمیل معتبر وارد کن.";return}if(password.length<8){authNote.textContent="رمز عبور باید حداقل ۸ کاراکتر باشد.";return}const btn=document.getElementById("authSubmit");btn.disabled=true;try{if(authMode==="signup"){const username=document.getElementById("authUsername").value.trim(),repeat=document.getElementById("authRepeat").value;if(username.length<3){authNote.textContent="نام کاربری حداقل ۳ کاراکتر باشد.";return}if(password!==repeat){authNote.textContent="رمزها یکسان نیستند.";return}const {data,error}=await sb.auth.signUp({email,password,options:{data:{username,phone:document.getElementById("authSignupPhone").value.trim()}}});if(error)throw error;if(data.session&&data.user){currentUser=data.user}else{const signed=await sb.auth.signInWithPassword({email,password});if(signed.error)throw signed.error;currentUser=signed.data.user}await syncProfile();await loadConversationList();startNewConversation();hideAuth();openChat();}else{const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await syncProfile();startNewConversation();hideAuth();openChat()}}catch(e){authNote.textContent=e.message||"خطا در احراز هویت"}finally{btn.disabled=false}};
+document.getElementById("authSubmit").onclick=async()=>{
+ const email=normalizeEmail(document.getElementById("authPhone").value),password=document.getElementById("authPassword").value;
+ authNote.textContent="";
+ if(authMode!=="reset"&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote.textContent="یک آدرس ایمیل معتبر وارد کن.";return}
+ if(password.length<8){authNote.textContent="رمز عبور باید حداقل ۸ کاراکتر باشد.";return}
+ const btn=document.getElementById("authSubmit");btn.disabled=true;
+ try{
+  if(authMode==="reset"){
+   if(password!==document.getElementById("authRepeat").value){authNote.textContent="رمزهای جدید یکسان نیستند.";return}
+   const {error}=await sb.auth.updateUser({password});if(error)throw error;
+   currentUser=(await sb.auth.getUser()).data.user;await syncProfile();startNewConversation();hideAuth();openChat();alert("رمز عبور با موفقیت تغییر کرد.");return;
+  }
+  if(authMode==="signup"){
+   const username=document.getElementById("authUsername").value.trim(),repeat=document.getElementById("authRepeat").value;
+   if(username.length<3){authNote.textContent="نام کاربری حداقل ۳ کاراکتر باشد.";return}
+   if(password!==repeat){authNote.textContent="رمزها یکسان نیستند.";return}
+   const {data,error}=await sb.auth.signUp({email,password,options:{data:{username,phone:document.getElementById("authSignupPhone").value.trim()}}});if(error)throw error;
+   if(data.session&&data.user){currentUser=data.user}else{const signed=await sb.auth.signInWithPassword({email,password});if(signed.error)throw signed.error;currentUser=signed.data.user}
+   await syncProfile();await loadConversationList();startNewConversation();hideAuth();openChat();
+  }else{
+   const {data,error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;currentUser=data.user;await syncProfile();startNewConversation();hideAuth();openChat();
+  }
+ }catch(e){authNote.textContent=e.message||"خطا در احراز هویت"}finally{btn.disabled=false}
+};
+document.getElementById("forgotPasswordBtn").onclick=async()=>{
+ const email=normalizeEmail(document.getElementById("authPhone").value);authNote.textContent="";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authNote.textContent="ابتدا ایمیل حسابت را وارد کن.";return}
+ const b=document.getElementById("forgotPasswordBtn");b.disabled=true;
+ try{const redirectTo=window.location.origin+window.location.pathname;const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo});if(error)throw error;authNote.textContent="لینک بازیابی به ایمیلت ارسال شد. صندوق ورودی و هرزنامه را بررسی کن."}
+ catch(e){authNote.textContent=e.message||"ارسال لینک بازیابی ناموفق بود."}finally{b.disabled=false}
+};
 async function loadConversationList(){if(!currentUser)return;const list=document.getElementById("conversationList");if(!list)return;const {data,error}=await sb.from("conversations").select("id,title").eq("user_id",currentUser.id).order("updated_at",{ascending:false}).limit(50);if(error){list.innerHTML='<div class="sidebar-empty">بارگذاری گفتگوها ناموفق بود</div>';return}list.replaceChildren();if(!data?.length){const empty=document.createElement("div");empty.className="sidebar-empty";empty.textContent="هنوز گفتگویی نداری";list.append(empty);return}(data||[]).forEach(item=>{const button=document.createElement("button");button.className="conversation-item"+(item.id===currentConversation?" active":"");button.textContent=item.title||"گفتگوی جدید";button.title=button.textContent;button.onclick=()=>openConversation(item.id);list.append(button)})}
 async function openConversation(id){if(!currentUser||!id)return;const {data:rows,error}=await sb.from("messages").select("role,content").eq("conversation_id",id).order("created_at",{ascending:true});if(error)throw error;currentConversation=id;history=(rows||[]).map(x=>({role:x.role,content:x.content}));messagesEl.replaceChildren();if(history.length){history.forEach(x=>addMessage(x.role,x.content))}else{showWelcome()}await loadConversationList()}
 function showWelcome(){messagesEl.replaceChildren();const w=document.createElement("div");w.className="welcome-chat";w.id="chatWelcome";const mark=document.createElement("div");mark.className="spark";mark.textContent="✧";const h=document.createElement("h2");h.textContent="AETHER AI";const p=document.createElement("p");p.textContent="سلام! من AETHER AI هستم. چه کاری برایت انجام بدهم؟";w.append(mark,h,p);messagesEl.append(w)}
 function startNewConversation(){currentConversation=null;history=[];showWelcome();loadConversationList();input.focus()}
 async function refreshAuth(){const {data}=await sb.auth.getSession();currentUser=data.session?.user||null;if(currentUser){await syncProfile();await loadConversationList();startNewConversation()}else{document.getElementById("accountChip").textContent="";document.getElementById("authBtn").textContent="ورود / ثبت‌نام";document.getElementById("adminBtn").style.display="none";openHome()}}
 
-sb.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null});
+sb.auth.onAuthStateChange((event,session)=>{currentUser=session?.user||null;if(event==="PASSWORD_RECOVERY"){showAuth("reset");authNote.textContent="ایمیل تأیید شد؛ رمز عبور جدیدت را وارد کن."}});
 
 async function openAdminPanel(){
  if(!currentUser || normalizeEmail(currentUser.email||"")!=="alisanjooui9@gmail.com"){alert("دسترسی غیرمجاز");return}
