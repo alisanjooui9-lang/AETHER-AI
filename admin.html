@@ -26,7 +26,17 @@ button:disabled{opacity:.55;cursor:wait}.secondary{background:#1b2b40;color:#dce
 <h1>ورود مدیر</h1><p>برای ورود به پنل مدیریت، با حساب مدیر اصلی وارد شوید.</p>
 <label>ایمیل مدیر</label><input id="email" type="email" autocomplete="username" placeholder="admin@example.com">
 <label>رمز عبور</label><input id="password" type="password" autocomplete="current-password" placeholder="رمز عبور">
-<button id="loginBtn" style="width:100%">ورود به پنل</button><div id="loginStatus" class="muted"></div>
+<button id="loginBtn" style="width:100%">ورود به پنل</button>
+<button id="forgotBtn" type="button" class="secondary" style="width:100%;margin-top:9px">فراموشی رمز عبور</button>
+<div id="loginStatus" class="muted"></div>
+</section>
+<section id="recovery" class="panel" style="display:none;max-width:430px;margin:9vh auto">
+<h1>بازیابی رمز عبور</h1>
+<p>پس از باز کردن لینک بازیابی ایمیل، رمز عبور جدید را وارد کن.</p>
+<label>رمز عبور جدید</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="حداقل ۸ نویسه">
+<label>تکرار رمز عبور جدید</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="تکرار رمز جدید">
+<button id="savePassword" style="width:100%">ذخیره رمز جدید</button>
+<div id="recoveryStatus" class="muted"></div>
 </section>
 <section id="dashboard">
 <div class="panel">
@@ -92,6 +102,35 @@ $("loginBtn").onclick=async()=>{
  const {error}=await sb.auth.signInWithPassword({email,password});
  if(error){$("loginStatus").textContent="ورود ناموفق: "+error.message;btn.disabled=false;return}
  $("password").value="";btn.disabled=false;await checkAdmin();
+};
+$("forgotBtn").onclick=async()=>{
+ const email=norm($("email").value)||ADMIN;
+ if(email!==ADMIN){$("loginStatus").textContent="بازیابی فقط برای ایمیل مدیر اصلی فعال است.";return}
+ $("email").value=ADMIN;
+ $("forgotBtn").disabled=true;
+ $("loginStatus").textContent="در حال ارسال لینک بازیابی...";
+ const {error}=await sb.auth.resetPasswordForEmail(ADMIN,{redirectTo:location.origin+location.pathname});
+ $("forgotBtn").disabled=false;
+ $("loginStatus").textContent=error?"ارسال لینک ناموفق بود: "+error.message:"اگر این ایمیل در سامانه ثبت شده باشد، لینک بازیابی برای مدیر ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.";
+};
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  $("login").style.display="none";$("dashboard").style.display="none";$("recovery").style.display="block";
+ }
+});
+$("savePassword").onclick=async()=>{
+ const p=$("newPassword").value, q=$("confirmPassword").value, b=$("savePassword");
+ if(p.length<8){$("recoveryStatus").textContent="رمز جدید باید حداقل ۸ نویسه باشد.";return}
+ if(p!==q){$("recoveryStatus").textContent="تکرار رمز با رمز جدید یکسان نیست.";return}
+ b.disabled=true;$("recoveryStatus").textContent="در حال ذخیره رمز جدید...";
+ const {data,error}=await sb.auth.getUser();
+ if(error||norm(data.user?.email)!==ADMIN){$("recoveryStatus").textContent="این لینک برای حساب مدیر اصلی معتبر نیست یا منقضی شده است.";b.disabled=false;return}
+ const {error:updateError}=await sb.auth.updateUser({password:p});
+ if(updateError){$("recoveryStatus").textContent="ذخیره رمز انجام نشد: "+updateError.message;b.disabled=false;return}
+ $("newPassword").value="";$("confirmPassword").value="";
+ await sb.auth.signOut();
+ $("recovery").style.display="none";showLogin("رمز عبور جدید ذخیره شد. اکنون با رمز جدید وارد شو.");
+ b.disabled=false;
 };
 $("logout").onclick=async()=>{await sb.auth.signOut();showLogin("از حساب خارج شدی.")};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});
