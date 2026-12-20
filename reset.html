@@ -6,20 +6,16 @@
 <title>بازیابی رمز عبور | AETHER AI</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1a3150 0,transparent 48%),#080d16;color:#e8f0fc;font-family:Vazirmatn,Tahoma,sans-serif;display:grid;place-items:center;padding:18px}.card{width:min(440px,100%);padding:25px;border:1px solid #2b405b;border-radius:22px;background:linear-gradient(145deg,#142236,#0b111c);box-shadow:0 24px 80px #0008}h1{font-size:23px;margin:0 0 8px}p{font-size:12px;color:#9aabc1;line-height:2;margin:0 0 18px}label{display:block;font-size:12px;color:#bdcde1;margin:13px 0 6px}input{width:100%;padding:13px;border:1px solid #354a65;border-radius:11px;background:#08111d;color:#fff;font:inherit;direction:ltr;text-align:left;outline:none}input:focus{border-color:#9fc4ef}button{width:100%;padding:12px;margin-top:16px;border:0;border-radius:11px;background:linear-gradient(135deg,#e1efff,#85a9d3);color:#07111e;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{display:block;text-align:center;margin-top:15px;color:#a9c9f4;text-decoration:none;font-size:12px}#codeStep,#passwordStep{display:none}#status{min-height:25px;margin-top:13px;color:#bcd8fa;font-size:12px;line-height:1.9}.small{font-size:10px;color:#71849d;margin-top:12px}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1a3150 0,transparent 48%),#080d16;color:#e8f0fc;font-family:Vazirmatn,Tahoma,sans-serif;display:grid;place-items:center;padding:18px}.card{width:min(440px,100%);padding:25px;border:1px solid #2b405b;border-radius:22px;background:linear-gradient(145deg,#142236,#0b111c);box-shadow:0 24px 80px #0008}h1{font-size:23px;margin:0 0 8px}p{font-size:12px;color:#9aabc1;line-height:2;margin:0 0 18px}label{display:block;font-size:12px;color:#bdcde1;margin:13px 0 6px}input{width:100%;padding:13px;border:1px solid #354a65;border-radius:11px;background:#08111d;color:#fff;font:inherit;direction:ltr;text-align:left;outline:none}input:focus{border-color:#9fc4ef}button{width:100%;padding:12px;margin-top:16px;border:0;border-radius:11px;background:linear-gradient(135deg,#e1efff,#85a9d3);color:#07111e;font:inherit;font-weight:800;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.secondary{display:block;text-align:center;margin-top:15px;color:#a9c9f4;text-decoration:none;font-size:12px}#passwordStep{display:none}#status{min-height:25px;margin-top:13px;color:#bcd8fa;font-size:12px;line-height:1.9}.small{font-size:10px;color:#71849d;margin-top:12px}
 </style>
 </head>
 <body>
 <main class="card">
 <h1>بازیابی رمز عبور</h1>
-<p>برای تغییر رمز حساب AETHER AI، ایمیل حساب را وارد کن. کد یک‌بارمصرف فقط به همان ایمیل فرستاده می‌شود و در این صفحه نمایش داده نخواهد شد.</p>
+<p>ایمیل حساب AETHER AI را وارد کن. لینک امن تغییر رمز فقط به همان ایمیل ارسال می‌شود. پس از باز کردن لینک، می‌توانی رمز جدیدت را انتخاب کنی.</p>
 <section id="emailStep">
 <label for="email">ایمیل حساب</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
-<button id="sendBtn">ارسال کد تأیید</button>
-</section>
-<section id="codeStep">
-<label for="otp">کد شش‌رقمی ارسال‌شده به ایمیل</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی">
-<button id="verifyBtn">تأیید کد</button>
+<button id="sendBtn">ارسال لینک بازیابی</button>
 </section>
 <section id="passwordStep">
 <label for="password">رمز عبور جدید</label><input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="حداقل ۸ نویسه">
@@ -27,58 +23,63 @@
 <button id="saveBtn">ذخیره رمز جدید</button>
 </section>
 <div id="status" role="status" aria-live="polite"></div>
-<div class="small">برای امنیت حساب، کد را در اختیار هیچ‌کس قرار نده.</div>
+<div class="small">لینک بازیابی را در اختیار هیچ‌کس قرار نده. اگر درخواست را انجام نداده‌ای، ایمیل را نادیده بگیر.</div>
 <a class="secondary" href="./index.html">بازگشت به AETHER AI</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL="https://cnevwoxrcypmiaxwmlyk.supabase.co";
 const SUPABASE_KEY="sb_publishable_EG2sC_z6z_tcr88qmWSzew_LV21Qdsi";
+const RESET_REDIRECT="https://alisanjooui9-lang.github.io/AETHER-AI/reset.html";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const initialEmail=new URLSearchParams(location.search).get("email");
-if(initialEmail)$("email").value=initialEmail;
+if(initialEmail) $("email").value=initialEmail;
 function message(t){$("status").textContent=t}
-function busy(btn,on,text){btn.disabled=on;if(text)btn.textContent=text}
+function showPasswordForm(){
+ $("emailStep").style.display="none";
+ $("passwordStep").style.display="block";
+ message("لینک بازیابی تأیید شد. اکنون رمز جدیدت را انتخاب کن.");
+}
+async function checkRecoverySession(){
+ const hash=new URLSearchParams(location.hash.slice(1));
+ if(hash.get("error")){message("لینک بازیابی معتبر نیست یا زمان آن تمام شده است. دوباره درخواست بده.");return}
+ const {data,error}=await sb.auth.getSession();
+ if(!error&&data.session&&hash.get("type")==="recovery") showPasswordForm();
+}
 $("sendBtn").onclick=async()=>{
  const email=$("email").value.trim().toLowerCase();
  if(!emailPattern.test(email)){message("یک آدرس ایمیل معتبر وارد کن.");return}
- busy($("sendBtn"),true,"در حال ارسال...");
+ const btn=$("sendBtn");btn.disabled=true;btn.textContent="در حال ارسال...";
  try{
-  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:RESET_REDIRECT});
   if(error)throw error;
-  $("emailStep").style.display="none";$("codeStep").style.display="block";
-  message("اگر برای این ایمیل حسابی وجود داشته باشد، کد بازیابی به صندوق ورودی آن ارسال می‌شود. پوشه هرزنامه را هم بررسی کن.");
- }catch(e){message("درخواست ارسال نشد. کمی بعد دوباره تلاش کن.");busy($("sendBtn"),false,"ارسال کد تأیید")}
-};
-$("verifyBtn").onclick=async()=>{
- const email=$("email").value.trim().toLowerCase(),token=$("otp").value.trim();
- if(!/^\d{6}$/.test(token)){message("کد باید دقیقاً ۶ رقم باشد.");return}
- busy($("verifyBtn"),true,"در حال بررسی کد...");
- try{
-  const {error}=await sb.auth.verifyOtp({email,token,type:"recovery"});
-  if(error)throw error;
-  $("codeStep").style.display="none";$("passwordStep").style.display="block";
-  message("کد تأیید شد. اکنون رمز جدیدت را انتخاب کن.");
- }catch(e){message("کد معتبر نیست یا زمان آن تمام شده است. کد را بررسی کن و دوباره تلاش کن.");busy($("verifyBtn"),false,"تأیید کد")}
+  message("اگر برای این ایمیل حسابی وجود داشته باشد، لینک بازیابی ارسال می‌شود. صندوق ورودی و پوشه هرزنامه را بررسی کن.");
+ }catch(e){message("ارسال درخواست انجام نشد. کمی بعد دوباره تلاش کن.");}
+ finally{btn.disabled=false;btn.textContent="ارسال لینک بازیابی"}
 };
 $("saveBtn").onclick=async()=>{
- const password=$("password").value,confirm=$("confirm").value;
+ const password=$("password").value,confirm=$("confirm").value,btn=$("saveBtn");
  if(password.length<8){message("رمز عبور باید حداقل ۸ نویسه باشد.");return}
  if(password!==confirm){message("تکرار رمز عبور با رمز جدید یکسان نیست.");return}
- busy($("saveBtn"),true,"در حال ذخیره...");
+ btn.disabled=true;btn.textContent="در حال ذخیره...";
  try{
   const {data,error}=await sb.auth.getUser();
-  if(error||!data.user)throw new Error("نشست بازیابی معتبر نیست. دوباره درخواست کد بده.");
+  if(error||!data.user)throw new Error("نشست بازیابی معتبر نیست یا منقضی شده است. دوباره درخواست بده.");
   const {error:updateError}=await sb.auth.updateUser({password});
   if(updateError)throw updateError;
   $("password").value="";$("confirm").value="";
   await sb.auth.signOut();
   $("passwordStep").style.display="none";
-  message("رمز عبور با موفقیت تغییر کرد. اکنون می‌توانی با رمز جدید وارد AETHER AI شوی.");
-  $("saveBtn").style.display="none";
- }catch(e){message(e.message||"ذخیره رمز انجام نشد.");busy($("saveBtn"),false,"ذخیره رمز جدید")}
+  message("رمز عبور با موفقیت تغییر کرد. اکنون به صفحه ورود برو و با رمز جدید وارد شو.");
+  history.replaceState(null,"",RESET_REDIRECT);
+ }catch(e){message(e.message||"ذخیره رمز انجام نشد.");}
+ finally{btn.disabled=false;btn.textContent="ذخیره رمز جدید"}
 };
+sb.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"&&session)showPasswordForm();
+});
+checkRecoverySession();
 </script>
 </body></html>
